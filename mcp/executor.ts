@@ -69,23 +69,38 @@ export async function executeCode(
       // Wait for read loops to settle after cancellation
       await stdoutDone.catch(() => {});
       await stderrDone.catch(() => {});
-      // Wait for the process to fully exit so Deno doesn't report a leak
-      await process.status.catch(() => {});
-      return {
+      // Wait for the process to fully exit, but only up to a 5s grace period
+      // to avoid hanging if the process ignores SIGTERM
+      let cleanupTimerId: number | undefined;
+      const cleanupDeadline = new Promise<void>(
+        (res) => (cleanupTimerId = setTimeout(res, 5000)),
+      );
+      await Promise.race([process.status, cleanupDeadline]).catch(() => {});
+      clearTimeout(cleanupTimerId);
+      const timeoutResult: ExecuteResult = {
         output: "",
         error: `timeout after ${timeoutSeconds}s`,
         exit_code: -1,
         duration_ms,
         session_id: sessionId,
       };
+      await appendHistory(sessionId, {
+        output: timeoutResult.output,
+        error: timeoutResult.error,
+        exit_code: timeoutResult.exit_code,
+        duration_ms: timeoutResult.duration_ms,
+      });
+      return timeoutResult;
     }
 
     // Race was won by process.status — clear the pending timer
     clearTimeout(timerId);
 
-    // Wait for all output to be fully read
+    // Wait for all output to be fully read, then release locks
     await stdoutDone;
     await stderrDone;
+    stdoutReader.releaseLock();
+    stderrReader.releaseLock();
 
     const concat = (chunks: Uint8Array[]): Uint8Array => {
       const total = chunks.reduce((n, c) => n + c.length, 0);
