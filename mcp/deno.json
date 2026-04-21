@@ -4,7 +4,7 @@
   "exports": "./main.ts",
   "imports": {
     "@modelcontextprotocol/sdk": "npm:@modelcontextprotocol/sdk@^1.10.2",
-    "zod": "npm:zod@^3.25.0"
+    "zod": "npm:zod@3"
   },
   "tasks": {
     "start": "deno run --allow-all main.ts",
