@@ -1,0 +1,13 @@
+{
+  "name": "deno-mcp-executor",
+  "version": "0.1.0",
+  "exports": "./main.ts",
+  "imports": {
+    "@modelcontextprotocol/sdk": "npm:@modelcontextprotocol/sdk@^1.10.2",
+    "zod": "npm:zod@^3.25.0"
+  },
+  "tasks": {
+    "start": "deno run --allow-all main.ts",
+    "test": "deno test --allow-all"
+  }
+}
