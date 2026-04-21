@@ -8,6 +8,6 @@
   },
   "tasks": {
     "start": "deno run --allow-all main.ts",
-    "test": "deno test --allow-all"
+    "test": "deno test --allow-all --unstable-kv"
   }
 }
