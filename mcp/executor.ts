@@ -69,6 +69,8 @@ export async function executeCode(
       // Wait for read loops to settle after cancellation
       await stdoutDone.catch(() => {});
       await stderrDone.catch(() => {});
+      stdoutReader.releaseLock();
+      stderrReader.releaseLock();
       // Wait for the process to fully exit, but only up to a 5s grace period
       // to avoid hanging if the process ignores SIGTERM
       let cleanupTimerId: number | undefined;
