@@ -1,0 +1,18 @@
+# Session-local planning/design notes (superpowers artifacts)
+docs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+
+# Deno
+.deno/
+coverage/
